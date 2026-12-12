@@ -1,22 +1,28 @@
 # Roadmap
 
-## v1 (done)
+## Now (v1)
 
 - Red/amber/green report (terminal, JSON, Jinja HTML) on loudness, true peak, clipping, noise
   floor, hum, black and white clipping, face headroom and centring, dead air, duration, size.
 - Named presets (`naturalistic`, `bright`) with every band and reason visible; brief overrides.
 - `--package`: slate card, dead-air trim, two-pass loudnorm, brief naming, size-capped two-pass
   x264 encode.
-- home-studio-app library topics per check; selftape-coach report import.
+- home-studio-app library topics per check; selftape-coach report import (`--coach`).
 - Deterministic generated fixtures, local CI and a GitHub workflow.
 
-## v2 ideas
+## Next
 
-- Exposure on the face region (face luma and contrast ratio) rather than the whole frame, so a
-  dark set and a dark face are told apart.
-- A DNN face model (OpenCV YuNet) as an option for profiles and low light.
-- Eyeline and shot size against the brief (close-up vs mid shot).
-- Reader-level check: the off-camera reader louder than the actor.
-- Per-platform presets for upload limits and codecs.
+Each item has a ready-to-paste brief in [docs/prompts/](docs/prompts/).
+
+1. Face exposure: measure luma and clipping on the face box, so a dark set and a dark face are
+   told apart ([01](docs/prompts/01-face-exposure.md)).
+2. Optional YuNet DNN face detector for profiles and low light ([02](docs/prompts/02-yunet-detector.md)).
+3. Shot size and eyeline against the brief (close-up, mid shot) ([03](docs/prompts/03-shot-size.md)).
+4. Reader balance: flag an off-camera reader louder than the actor ([04](docs/prompts/04-reader-balance.md)).
+5. Batch mode: check a folder of takes and compare them in one page ([05](docs/prompts/05-batch-mode.md)).
+
+## Later
+
+- Per-platform presets (upload limits, codecs, naming).
 - Run selftape-coach directly (`--coach-run`) instead of reading its JSON.
-- Batch mode for a folder of takes with a comparison table.
+- Colour cast and white balance on the face.

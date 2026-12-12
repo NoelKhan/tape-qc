@@ -8,9 +8,9 @@ a slate card, dead air trimmed, loudness normalised, renamed to the brief's conv
 re-encoded under the size cap.
 
 It checks the technical side only. For the performance itself, run
-[selftape-coach](../selftape-coach) and pass its report in with `--coach`; for fixing the room,
+[selftape-coach](https://github.com/NoelKhan/selftape-coach) and pass its report in with `--coach`; for fixing the room,
 light and sound, each failing check links to the matching topic in
-[home-studio-app](../home-studio-app)'s library.
+[home-studio-app](https://github.com/NoelKhan/home-studio-app)'s library.
 
 ## Why
 
@@ -119,6 +119,12 @@ ci/run.sh --fast     # what GitHub Actions runs (apt installs ffmpeg)
 - Loudness targets for casting sites are not published; -16 LUFS is a common web-speech target,
   change it in the brief.
 - Thresholds are guidance from common practice, not a standard. The report says so.
+
+## Contributing
+
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md). [docs/prompts/](docs/prompts/) has ready-made briefs for
+the roadmap items.
 
 ## Licence
 

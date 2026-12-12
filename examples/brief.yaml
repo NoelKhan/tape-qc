@@ -1,0 +1,25 @@
+# Example casting brief for tape-qc. Every key is optional.
+project: Northern Line
+role: Sam
+actor:
+  first: Alex
+  last: Rivera
+take: 1
+preset: naturalistic # or: bright (see tape-qc --list-presets)
+max_seconds: 120 # red if longer
+min_seconds: 0 # amber if shorter
+max_size_mb: 50 # --package re-encodes under this cap
+naming: '{last}_{first}_{role}_{project}' # fields: first last role project take date
+slate:
+  seconds: 3
+  lines: # default: name, role, project
+    - Alex Rivera
+    - 'Role: Sam'
+    - Northern Line
+    - 'Agent: Example Agency'
+package:
+  target_lufs: -16 # two-pass loudnorm target
+  true_peak: -1.5
+  pad_seconds: 0.4 # kept either side of the first and last sound
+# thresholds:               # override any band from the preset
+#   black_clip: {green: [null, 25], amber: [null, 50]}

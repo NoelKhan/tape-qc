@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tape-qc: {{ r.tape }}</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1d1d1b;--mute:#6b6b66;--line:#e4e3de;--g:#1f7a3a;--a:#a86400;--r:#b3261e;--s:#8a8a85}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ecebe6;--mute:#9a9993;--line:#2e2d2a;--g:#5cc27d;--a:#e0a440;--r:#ef6f64;--s:#77766f}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:32px 0 8px}
+.meta,.mute{color:var(--mute);font-size:13px}
+.verdict{display:inline-block;margin:14px 0 4px;padding:4px 12px;border-radius:4px;font-weight:600;color:#fff}
+.v-green{background:var(--g)}.v-amber{background:var(--a)}.v-red{background:var(--r)}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+th{font-size:12px;color:var(--mute);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.st{font-weight:600;font-size:12px;white-space:nowrap}.st-green{color:var(--g)}.st-amber{color:var(--a)}.st-red{color:var(--r)}.st-skip{color:var(--s)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+details summary{cursor:pointer;color:var(--mute);font-size:13px}details p{margin:6px 0;font-size:13px}
+.tiles{display:flex;gap:12px;flex-wrap:wrap}.tile{border:1px solid var(--line);border-radius:6px;padding:8px 14px}
+.tile b{display:block;font-size:18px}.tile span{font-size:12px;color:var(--mute)}
+a{color:inherit}code{font-size:13px}
+</style></head><body><main>
+<h1>Technical check: {{ r.tape }}</h1>
+<div class="meta">{{ "%.1f"|format(r.probe.duration) }}s · {{ r.probe.width }}×{{ r.probe.height }} {{ r.probe.vcodec }}{% if r.probe.has_audio %} · {{ r.probe.acodec }} {{ r.probe.sample_rate }} Hz{% endif %} · {{ created }}</div>
+<div class="verdict v-{{ r.overall }}">{{ {"green":"Ready to send","amber":"Check the warnings","red":"Fix before sending"}[r.overall] }}</div>
+<p class="mute">Preset <b>{{ r.preset }}</b>: {{ r.preset_about }}</p>
+
+<h2>Checks</h2>
+<table>
+<tr><th></th><th>Check</th><th>Value</th><th>Notes</th></tr>
+{% for c in r.checks %}
+<tr>
+<td class="st st-{{ c.status }}">{{ {"green":"PASS","amber":"WARN","red":"FAIL","skip":"SKIP"}[c.status] }}</td>
+<td>{{ c.label }}</td>
+<td class="num">{{ c|val }}</td>
+<td>{{ c.detail }}
+<details{% if c.status in ("amber","red") %} open{% endif %}><summary>Why and threshold</summary>
+<p>{{ c.why }}</p><p class="mute">Bands: {{ c.band }}</p>
+{% if c.status in ("amber","red") %}<p><b>Fix:</b> {{ c.fix }}</p>{% endif %}
+{% if c.advice %}<p class="mute">home-studio-app library:
+{% for slug, title in c.advice %}{% if studio %}<a href="{{ studio }}/learn/{{ slug }}">{{ title }}</a>{% else %}{{ title }} (<code>/learn/{{ slug }}</code>){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+</details></td>
+</tr>
+{% endfor %}
+</table>
+
+{% if package %}
+<h2>Package</h2>
+<table>
+<tr><td>Output</td><td><code>{{ package.output }}</code></td></tr>
+<tr><td>Trimmed</td><td class="num">{{ "%.2f"|format(package.trim_start) }}s to {{ "%.2f"|format(package.trim_end) }}s of the original</td></tr>
+<tr><td>Slate</td><td>{{ package.slate_seconds }}s: {{ package.slate_lines|join(" · ") }}</td></tr>
+<tr><td>Loudness</td><td class="num">{{ "%.1f"|format(package.input_lufs) }} → {{ "%.1f"|format(package.output_lufs) }} LUFS (target {{ package.target_lufs }}), true peak {{ "%.1f"|format(package.output_true_peak) }} dBTP</td></tr>
+<tr><td>Size</td><td class="num">{{ "%.1f"|format(package.size_mb) }} MB{% if package.cap_mb %} (cap {{ package.cap_mb }} MB){% endif %} · {{ "%.1f"|format(package.duration) }}s</td></tr>
+</table>
+{% endif %}
+
+{% if coach %}
+<h2>Performance notes (selftape-coach{% if coach.role %}, {{ coach.role }}{% endif %})</h2>
+<div class="tiles">{% for k, v in coach.tiles %}<div class="tile"><b>{{ v }}</b><span>{{ k }}</span></div>{% endfor %}</div>
+{% if coach.notes %}<ol>{% for n in coach.notes %}<li>{{ n }}</li>{% endfor %}</ol>{% endif %}
+<p class="mute">From {{ coach.file }}{% if coach.source %}, notes by {{ coach.source }}{% endif %}.</p>
+{% endif %}
+
+<h2>Measurements</h2>
+<p class="mute">Loudness and true peak from ffmpeg's ebur128 filter; clipping, noise floor and hum from the decoded 48 kHz mono mix; exposure and framing from {{ r.measurements.frames_sampled }} frames sampled every 0.5s with OpenCV's Haar face detector. Thresholds are guidance, not rules: the brief can override any band.</p>
+</main></body></html>

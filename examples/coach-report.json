@@ -1,0 +1,22 @@
+{
+  "summary": {
+    "accuracy": 0.94,
+    "median_wpm": 152,
+    "speaking_seconds": 41.2,
+    "longest_pause": 2.4,
+    "longest_pause_line": 6,
+    "counts": { "missed": 1, "changed": 2, "long-pause": 1, "held-beat": 1 },
+    "actor_lines": 9,
+    "cue_lines": 8
+  },
+  "lines": [],
+  "meta": {
+    "role": "Sam",
+    "tape": "take.mov",
+    "sides": "sides.txt",
+    "whisper": "small",
+    "created": "2026-12-12 10:00"
+  },
+  "notes": ["Line 4: you dropped 'really' twice; it carries the doubt.", "The pause before line 7 lands; keep it."],
+  "notes_source": "example"
+}

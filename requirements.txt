@@ -1,0 +1,7 @@
+# opencv 5 no longer bundles the Haar face cascades; stay on 4.x
+numpy>=1.26
+opencv-python-headless>=4.8,<5
+jinja2>=3.1
+pyyaml>=6
+pytest>=8
+pyflakes>=3

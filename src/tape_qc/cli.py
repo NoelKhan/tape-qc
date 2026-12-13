@@ -17,13 +17,18 @@ from .media import MediaError
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="tape-qc", description="Technical preflight for self-tapes.")
-    p.add_argument("tape", type=Path, nargs="?", help="the take (mov, mp4, mkv ...)")
+    p.add_argument(
+        "tape", type=Path, nargs="?", help="the take (mov, mp4, mkv ...), or a folder of takes for the take board"
+    )
     p.add_argument("--brief", type=Path, help="brief YAML: limits, naming, size cap, slate, preset")
     p.add_argument("--preset", choices=sorted(checks.PRESETS), help="threshold preset (overrides the brief)")
     p.add_argument(
         "--package", action="store_true", help="also build the submission file: slate, trim, loudnorm, rename, size cap"
     )
     p.add_argument("--coach", type=Path, help="selftape-coach report.json to include in the HTML report")
+    p.add_argument(
+        "--coach-dir", type=Path, help="batch: selftape-coach reports as <dir>/<take>.json or <dir>/<take>/report.json"
+    )
     p.add_argument("--out", type=Path, help="report folder (default .data/reports/<tape>-<time>)")
     p.add_argument(
         "--studio-url",
@@ -55,6 +60,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     if not a.tape.exists():
         print("tape-qc: no such file: %s" % a.tape, file=sys.stderr)
         return 2
+    if a.tape.is_dir():
+        return main_batch(a)
     try:
         b = brief_mod.load(a.brief)
         res = analyze(a.tape, b, a.preset)
@@ -82,6 +89,24 @@ def main(argv: Optional[List[str]] = None) -> int:
             )
     print("\nreport: %s" % paths["html"])
     return {"green": 0, "amber": 0, "red": 1}[res.overall]
+
+
+def main_batch(a) -> int:
+    """A folder: check every take, rank them on index.html, package only the best."""
+    from . import batch
+
+    try:
+        b = brief_mod.load(a.brief)
+        out = a.out or Path(".data/reports") / ("%s-%s" % (a.tape.name, _dt.datetime.now().strftime("%Y%m%d-%H%M%S")))
+        board = batch.run(a.tape, b, out, a.preset, a.studio_url, a.coach_dir, a.package)
+    except (MediaError, ValueError) as e:
+        print("tape-qc: %s" % e, file=sys.stderr)
+        return 2
+    print(batch.terminal(board))
+    if board.get("package"):
+        print("\npackaged best take: %s" % board["package"]["output"])
+    print("\ntake board: %s" % board["index"])
+    return 1 if board["all_red"] else 0
 
 
 if __name__ == "__main__":

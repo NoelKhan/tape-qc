@@ -29,6 +29,7 @@ make setup                                   # .venv with numpy, opencv-python-h
 bin/tape-qc take.mov --brief examples/brief.yaml
 bin/tape-qc take.mov --brief examples/brief.yaml --package
 bin/tape-qc take.mov --coach ../selftape-coach/.data/reports/take-*/report.json --studio-url http://localhost:3000
+bin/tape-qc takes/ --brief examples/brief.yaml --coach-dir coach/ --package   # take board: rank a folder
 bin/tape-qc --list-presets                   # every threshold and why
 ```
 
@@ -36,16 +37,26 @@ Output: the checks in the terminal, and a report folder (default `.data/reports/
 with `report.html` and `report.json`, plus the packaged `.mp4` when you ask for it. The exit
 code is 1 when any check is red, so it can gate a script.
 
-| flag               | default                          | what                                                       |
-| ------------------ | -------------------------------- | ---------------------------------------------------------- |
-| `--brief FILE`     | none                             | limits, naming, size cap, slate, preset, threshold tweaks  |
-| `--preset NAME`    | the brief's, else `naturalistic` | `naturalistic` or `bright`                                 |
-| `--package`        | off                              | slate, trim, two-pass loudnorm, rename, size-capped encode |
-| `--coach FILE`     | none                             | a selftape-coach `report.json` shown in the same page      |
-| `--studio-url URL` | `$TAPE_QC_STUDIO_URL`            | makes the home-studio-app topics clickable links           |
-| `--out DIR`        | `.data/reports/<tape>-<time>`    | report folder                                              |
+| flag               | default                          | what                                                                  |
+| ------------------ | -------------------------------- | --------------------------------------------------------------------- |
+| `--brief FILE`     | none                             | limits, naming, size cap, slate, preset, threshold tweaks             |
+| `--preset NAME`    | the brief's, else `naturalistic` | `naturalistic` or `bright`                                            |
+| `--package`        | off                              | slate, trim, two-pass loudnorm, rename, size-capped encode            |
+| `--coach FILE`     | none                             | a selftape-coach `report.json` shown in the same page                 |
+| `--coach-dir DIR`  | none                             | batch: coach reports as `DIR/<take>.json` or `DIR/<take>/report.json` |
+| `--studio-url URL` | `$TAPE_QC_STUDIO_URL`            | makes the home-studio-app topics clickable links                      |
+| `--out DIR`        | `.data/reports/<tape>-<time>`    | report folder                                                         |
 
 See [examples/brief.yaml](examples/brief.yaml) for every brief key.
+
+## Take board (batch mode)
+
+Give a folder instead of a file and tape-qc checks every `.mov .mp4 .m4v .mkv .webm` in it,
+writes one report folder per take and an `index.html` with one row per take and one column per
+check, best first: fewest reds, then fewest ambers, then line accuracy when `--coach-dir` has a
+selftape-coach report for the take (with pace, dropped lines and the coach's notes alongside).
+`--package` packages only the top take. Exit code 1 only when every take has a red.
+[tape-day](../tape-day) calls this for each audition.
 
 ## Checks and presets
 

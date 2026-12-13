@@ -92,3 +92,18 @@ def test_advice_slugs_exist_in_home_studio_app():
     for topics in checks.ADVICE.values():
         for slug, _ in topics:
             assert slug in slugs, slug
+
+
+def test_batch_rank_key_and_takes(tmp_path):
+    from tape_qc import batch
+
+    for n in ("b.MOV", "a.mp4", "c.txt", "d.webm"):
+        (tmp_path / n).write_text("x")
+    assert [p.name for p in batch.takes_in(tmp_path)] == ["a.mp4", "b.MOV", "d.webm"]
+    rows = [
+        {"take": "x", "reds": 0, "ambers": 1, "coach": {"accuracy": 0.99}},
+        {"take": "y", "reds": 0, "ambers": 1, "coach": {"accuracy": 0.80}},
+        {"take": "z", "reds": 0, "ambers": 0, "coach": {}},
+        {"take": "w", "reds": 1, "ambers": 0, "coach": {"accuracy": 1.0}},
+    ]
+    assert [r["take"] for r in sorted(rows, key=batch.rank_key)] == ["z", "x", "y", "w"]

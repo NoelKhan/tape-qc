@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Take board</title>
+<style>
+:root{--bg:#fafaf8;--fg:#1d1d1b;--mute:#6b6b66;--line:#e4e3de;--g:#1f7a3a;--a:#a86400;--r:#b3261e;--s:#8a8a85}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--fg:#ecebe6;--mute:#9a9993;--line:#2e2d2a;--g:#5cc27d;--a:#e0a440;--r:#ef6f64;--s:#77766f}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:32px 0 8px}
+.meta,.mute{color:var(--mute);font-size:13px}
+.verdict{display:inline-block;margin:14px 0 4px;padding:4px 12px;border-radius:4px;font-weight:600;color:#fff}
+.v-green{background:var(--g)}.v-amber{background:var(--a)}.v-red{background:var(--r)}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+th{font-size:12px;color:var(--mute);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.st{font-weight:600;font-size:12px;white-space:nowrap}.st-green{color:var(--g)}.st-amber{color:var(--a)}.st-red{color:var(--r)}.st-skip{color:var(--s)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+details summary{cursor:pointer;color:var(--mute);font-size:13px}details p{margin:6px 0;font-size:13px}
+.tiles{display:flex;gap:12px;flex-wrap:wrap}.tile{border:1px solid var(--line);border-radius:6px;padding:8px 14px}
+.tile b{display:block;font-size:18px}.tile span{font-size:12px;color:var(--mute)}
+a{color:inherit}code{font-size:13px}
+</style></head>
+<body><main style="max-width:none">
+<h1>Take board</h1>
+<p class="meta">{{ b.folder }} · {{ b.takes|length }} takes · {{ created }} · best first: fewest reds, then ambers{% if b.has_coach %}, then line accuracy{% endif %}</p>
+<p>Suggested take: <b>{{ b.best }}</b>{% if b.all_red %} <span class="st st-red">every take has a red: fix and reshoot</span>{% endif %}</p>
+{% if b.package %}<p class="mute">Packaged: <code>{{ b.package.output }}</code> ({{ '%.1f'|format(b.package.size_mb) }} MB)</p>{% endif %}
+<div style="overflow-x:auto"><table>
+<thead><tr><th>#</th><th>Take</th><th>Overall</th>
+{% if b.has_coach %}<th>Lines</th><th>Pace</th><th>Dropped</th>{% endif %}
+{% for c in b.columns %}<th>{{ c.label }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for r in b.takes %}<tr>
+<td class="num">{{ loop.index }}</td>
+<td><a href="{{ r.report }}">{{ r.take }}</a></td>
+<td class="st st-{{ r.overall }}">{{ r.overall|upper }}</td>
+{% if b.has_coach %}
+<td class="num">{% if r.coach.accuracy is number %}{{ (r.coach.accuracy * 100)|round|int }}%{% else %}–{% endif %}</td>
+<td class="num">{% if r.coach.wpm %}{{ r.coach.wpm|round|int }} wpm{% else %}–{% endif %}</td>
+<td class="num">{% if r.coach %}{{ r.coach.missed }}{% else %}–{% endif %}</td>
+{% endif %}
+{% for c in b.columns %}{% set ch = r.checks.get(c.id) %}<td class="st{% if ch %} st-{{ ch.status }}{% endif %}" title="{{ ch.value if ch else '' }}">{% if ch %}{{ ch.value }}{% else %}–{% endif %}</td>{% endfor %}
+</tr>{% endfor %}
+</tbody></table></div>
+{% if b.has_coach %}<h2>Coach notes</h2>
+{% for r in b.takes %}{% if r.coach.notes %}<details{% if loop.first %} open{% endif %}><summary>{{ r.take }}</summary>{% for n in r.coach.notes %}<p>{{ n }}</p>{% endfor %}</details>{% endif %}{% endfor %}
+{% endif %}
+</main></body></html>

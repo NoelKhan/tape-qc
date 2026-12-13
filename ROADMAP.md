@@ -9,6 +9,9 @@
   x264 encode.
 - home-studio-app library topics per check; selftape-coach report import (`--coach`).
 - Deterministic generated fixtures, local CI and a GitHub workflow.
+- Batch mode (take board): `tape-qc takes/` ranks a folder of takes on one `index.html`, with
+  selftape-coach columns from `--coach-dir`; `--package` packages the best (was Next item 5;
+  built for tape-day).
 
 ## Next
 
@@ -19,7 +22,7 @@ Each item has a ready-to-paste brief in [docs/prompts/](docs/prompts/).
 2. Optional YuNet DNN face detector for profiles and low light ([02](docs/prompts/02-yunet-detector.md)).
 3. Shot size and eyeline against the brief (close-up, mid shot) ([03](docs/prompts/03-shot-size.md)).
 4. Reader balance: flag an off-camera reader louder than the actor ([04](docs/prompts/04-reader-balance.md)).
-5. Batch mode: check a folder of takes and compare them in one page ([05](docs/prompts/05-batch-mode.md)).
+5. ~~Batch mode~~: done, see Now ([05](docs/prompts/05-batch-mode.md)).
 6. Per-platform presets: read the upload specs that tapecheck researched (Actors Access, Casting
    Networks, Spotlight, WeAudition: size cap, formats, recommended height, naming, each with
    sources and a "last verified" date) from `tapecheck/presets/platforms.yaml`, with a

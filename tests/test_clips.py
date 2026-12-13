@@ -110,3 +110,32 @@ def test_bin_wrapper_lists_presets():
         env={"TAPE_QC_PYTHON": sys.executable, "PATH": "/usr/bin:/bin"},
     )
     assert p.returncode == 0 and "naturalistic" in p.stdout and "bright" in p.stdout
+
+
+def test_batch_folder(clips, tmp_path, capsys):
+    takes = tmp_path / "takes"
+    takes.mkdir()
+    for k in ("quiet", "good"):
+        (takes / ("%s.mov" % k)).symlink_to(clips[k])
+    (takes / "notes.txt").write_text("not a take")
+    coach = tmp_path / "coach"
+    coach.mkdir()
+    (coach / "good.json").write_text((ROOT / "examples" / "coach-report.json").read_text())
+    rc = cli.main([str(takes), "--coach-dir", str(coach), "--out", str(tmp_path / "board"), "--no-color"])
+    assert rc == 0  # good has no red
+    board = json.loads((tmp_path / "board" / "index.json").read_text())
+    assert [t["take"] for t in board["takes"]] == ["good.mov", "quiet.mov"]
+    assert board["best"] == "good.mov" and board["takes"][0]["coach"]["accuracy"] == 0.94
+    page = (tmp_path / "board" / "index.html").read_text()
+    assert page.index("good.mov") < page.index("quiet.mov")
+    assert 'href="quiet/report.html"' in page and "Coach notes" in page
+    assert (tmp_path / "board" / "quiet" / "report.json").is_file()
+    assert "1. good.mov" in capsys.readouterr().out
+
+
+def test_batch_all_red_and_empty(clips, tmp_path):
+    takes = tmp_path / "takes"
+    takes.mkdir()
+    assert cli.main([str(takes), "--out", str(tmp_path / "e")]) == 2  # no takes
+    (takes / "quiet.mov").symlink_to(clips["quiet"])
+    assert cli.main([str(takes), "--out", str(tmp_path / "b"), "--no-color"]) == 1

@@ -20,9 +20,13 @@ Each item has a ready-to-paste brief in [docs/prompts/](docs/prompts/).
 3. Shot size and eyeline against the brief (close-up, mid shot) ([03](docs/prompts/03-shot-size.md)).
 4. Reader balance: flag an off-camera reader louder than the actor ([04](docs/prompts/04-reader-balance.md)).
 5. Batch mode: check a folder of takes and compare them in one page ([05](docs/prompts/05-batch-mode.md)).
+6. Per-platform presets: read the upload specs that tapecheck researched (Actors Access, Casting
+   Networks, Spotlight, WeAudition: size cap, formats, recommended height, naming, each with
+   sources and a "last verified" date) from `tapecheck/presets/platforms.yaml`, with a
+   `--platform` flag that sets `max_size_mb`, `naming` and the format check. The research is
+   done; only the loader and flag are left. The public copy needs a vendored copy of the file.
 
 ## Later
 
-- Per-platform presets (upload limits, codecs, naming).
 - Run selftape-coach directly (`--coach-run`) instead of reading its JSON.
 - Colour cast and white balance on the face.

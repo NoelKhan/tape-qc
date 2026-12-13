@@ -7,6 +7,9 @@ dead air and duration against the brief. `--package` then builds the file you ac
 a slate card, dead air trimmed, loudness normalised, renamed to the brief's convention and
 re-encoded under the size cap.
 
+No terminal? [tapecheck](https://noelkhan.github.io/tapecheck/) runs the main sound, length and
+size checks in your browser, with nothing uploaded.
+
 It checks the technical side only. For the performance itself, run
 [selftape-coach](https://github.com/NoelKhan/selftape-coach) and pass its report in with `--coach`; for fixing the room,
 light and sound, each failing check links to the matching topic in

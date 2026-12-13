@@ -56,7 +56,7 @@ writes one report folder per take and an `index.html` with one row per take and 
 check, best first: fewest reds, then fewest ambers, then line accuracy when `--coach-dir` has a
 selftape-coach report for the take (with pace, dropped lines and the coach's notes alongside).
 `--package` packages only the top take. Exit code 1 only when every take has a red.
-[tape-day](../tape-day) calls this for each audition.
+[tape-day](https://github.com/NoelKhan/tape-day) calls this for each audition.
 
 ## Checks and presets
 
